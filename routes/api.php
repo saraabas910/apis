@@ -2,9 +2,9 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\APi\AuthController;
-use App\Http\Controllers\APi\PostController;
-use App\Http\Controllers\APi\CommentController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\PostController;
+use App\Http\Controllers\Api\CommentController;
 
 
 Route::get('/user', function (Request $request) {
@@ -36,15 +36,18 @@ Route::middleware('auth:sanctum')->group(function () {
  //{
 
     //add comment to post
-    Route::post('/posts/{post}/comments', [CommentController::class, 'store']);
-    //delete comment
+   Route::post('/posts/{post_id}/comments', [CommentController::class, 'store']);
+   //delete
     Route::delete('/comments/{id}', [CommentController::class, 'destroy']);
 
-//}
+    Route::post('auth/update-avatar', [AuthController::class, 'updateAvatar']);
 
 
-     // like/unlike route
-    Route::post('/posts/{postId}/like', [PostController::class, 'toggleLike']);
+   //}
+
+
+ // like/unlike route
+ Route::post('/posts/{postId}/like', [PostController::class, 'toggleLike']);
 
     // logout route
     Route::post('/logout', [AuthController::class, 'logout']);

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\Like;
 
 class PostController extends Controller
-{         // Get all posts with user and comments
+{         // kolooooooo al posts bal user w al comments w al likes
    public function index()
 {
     $posts = Post::with(['user', 'comments.user'])->withCount(['likes', 'comments']) ->latest()->get();
@@ -45,10 +45,11 @@ public function getSinglePostWithComments($id)
     // CREATE POST
     public function store(Request $request)
     {
+          
+
         $request->validate([
-            'content' => 'required|string',
-            'photo'   => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-        ]);
+                  'content' => 'nullable|required_without:photo|string',
+                  'photo'   => 'nullable|required_without:content|image|mimes:jpeg,png,jpg,gif,svg|max:2048']);
 
         if ($request->hasFile('photo')) {
             $photoPath = $request->file('photo')->store('posts_photos', 'public');
@@ -99,7 +100,7 @@ public function getSinglePostWithComments($id)
 
         if ($post->photo) {
         Storage::disk('public')->delete($post->photo);
-    }
+     }
 
         $post->delete();
 
@@ -128,13 +129,13 @@ public function getSinglePostWithComments($id)
 {
     $userId = Auth::id();
     
-    //  نتأكد إن البوست موجود أصلاً
+    //  al post mawgod wala la
     $post = Post::find($postId);
     if (!$post) {
         return response()->json(['message' => 'Post not found'], 404);
     }
 
-    // هل اليوزر عامل لايك للبوست ده قبل كدة
+    //  al user 3amel like 3la al post da wala la
     $existingLike = Like::where('user_id', $userId)->where('post_id', $postId)->first();
 
     if ($existingLike) {
@@ -142,18 +143,18 @@ public function getSinglePostWithComments($id)
         $existingLike->delete();
         return response()->json([
             'success' => true,
-            'message' => 'تم حذف الإعجاب',
+            'message' => 'deleted',
             'liked' => false
         ], 200);
     } else {
-        //     (like)
+        //     (n3ml like)
         Like::create([
             'user_id' => $userId,
             'post_id' => $postId
         ]);
         return response()->json([
             'success' => true,
-            'message' => 'تم اللايك بنجاح',
+            'message' => 'done',
             'liked' => true
         ], 201);
     }
